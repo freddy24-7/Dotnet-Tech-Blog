@@ -1,0 +1,5 @@
+{
+  "files.associations": {
+    "**/umbraco/Logs/*.json": "jsonl"
+  }
+}

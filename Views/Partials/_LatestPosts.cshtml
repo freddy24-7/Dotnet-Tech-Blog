@@ -1,0 +1,117 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core.Models.PublishedContent
+@using Umbraco.Extensions
+@inject Umbraco.Cms.Core.Routing.IPublishedUrlProvider UrlProvider
+
+@{
+    // Umbraco 17: traverse the content tree from root to find all BlogPost nodes.
+    // Document Type alias must be "blogPost" (set in the backoffice).
+    var latestPosts = Umbraco.ContentAtRoot()
+        .SelectMany(root => root.DescendantsOrSelf())
+        .Where(node => node.ContentType.Alias == "blogPost" && node.IsPublished())
+        .OrderByDescending(node => node.Value<DateTime>("postDate") == default
+            ? node.CreateDate
+            : node.Value<DateTime>("postDate"))
+        .Take(3)
+        .ToList();
+
+    // Category → tag CSS class mapping
+    static string TagClass(string? cat) => cat?.ToLowerInvariant() switch {
+        "ai"  => "tag tag-ai",
+        "dev" => "tag tag-dev",
+        _     => "tag tag-tech"
+    };
+}
+
+@if (!latestPosts.Any())
+{
+    <p class="text-slate-500 text-sm">No posts published yet.</p>
+    return;
+}
+
+<section>
+    <h2 class="text-2xl font-bold text-slate-100 mb-8">
+        Latest <span class="text-cyan-500">Articles</span>
+    </h2>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        @foreach (var post in latestPosts)
+        {
+            var title      = post.Value<string>("postTitle") ?? post.Name;
+            var summary    = post.Value<string>("aiSummary");
+            var category   = post.Value<string>("category");
+            var heroImage  = post.Value<Umbraco.Cms.Core.Models.MediaWithCrops>("heroImage");
+            var url        = post.Url(UrlProvider);
+            var date       = post.Value<DateTime>("postDate") == default
+                             ? post.CreateDate
+                             : post.Value<DateTime>("postDate");
+
+            <article class="card group flex flex-col overflow-hidden">
+
+                <!-- Hero image -->
+                @if (heroImage is not null)
+                {
+                    <a href="@url" class="block overflow-hidden aspect-video">
+                        <img src="@heroImage.MediaUrl()"
+                             alt="@title"
+                             loading="lazy"
+                             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                    </a>
+                }
+                else
+                {
+                    <!-- Placeholder gradient when no image is set -->
+                    <a href="@url" class="block aspect-video bg-gradient-to-br from-zinc-800 to-zinc-900
+                                          flex items-center justify-center text-zinc-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none"
+                             viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                        </svg>
+                    </a>
+                }
+
+                <!-- Content -->
+                <div class="flex flex-col flex-1 p-5 gap-3">
+
+                    <!-- Category tag + date -->
+                    <div class="flex items-center justify-between">
+                        @if (!string.IsNullOrEmpty(category))
+                        {
+                            <span class="@TagClass(category)">@category</span>
+                        }
+                        <time datetime="@date.ToString("yyyy-MM-dd")"
+                              class="text-xs text-slate-500 font-mono">
+                            @date.ToString("MMM d, yyyy")
+                        </time>
+                    </div>
+
+                    <!-- Title -->
+                    <h3 class="text-base font-semibold text-slate-100 leading-snug
+                               group-hover:text-cyan-400 transition-colors line-clamp-2">
+                        <a href="@url">@title</a>
+                    </h3>
+
+                    <!-- AI Summary -->
+                    @if (!string.IsNullOrEmpty(summary))
+                    {
+                        <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 flex-1">
+                            @summary
+                        </p>
+                    }
+
+                    <!-- Read more -->
+                    <a href="@url"
+                       class="mt-auto inline-flex items-center gap-1.5 text-sm font-medium
+                              text-cyan-500 hover:text-cyan-300 transition-colors">
+                        Read article
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                             fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </a>
+                </div>
+            </article>
+        }
+    </div>
+</section>

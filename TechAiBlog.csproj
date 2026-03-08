@@ -9,6 +9,9 @@
   <ItemGroup>
     <PackageReference Include="Umbraco.Cms" Version="17.2.1" />
     <PackageReference Include="Umbraco.Cms.DevelopmentMode.Backoffice" Version="17.2.1" />
+    <PackageReference Include="Umbraco.StorageProviders.AzureBlob" Version="17.0.0" />
+    <!-- Override transitive MimeKit to fix NU1902 (GHSA-g7hc-96xr-gvvx) -->
+    <PackageReference Include="MimeKit" Version="4.15.1" />
   </ItemGroup>
 
   <ItemGroup>

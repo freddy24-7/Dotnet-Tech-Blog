@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* Tell Tailwind v4 where to scan for class usage */
+@source "../../Views/**/*.cshtml";
+@source "../../wwwroot/js/**/*.js";
+
+/* ── Design tokens (CSS-first theming, no tailwind.config.js needed) ── */
+@theme {
+  --color-brand-cyan:   #22d3ee;
+  --color-brand-violet: #8b5cf6;
+  --color-brand-glow:   #06b6d4;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* ── Base overrides ── */
+@layer base {
+  html {
+    @apply bg-zinc-950 text-slate-200 antialiased scroll-smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+
+  a {
+    @apply transition-colors duration-200;
+  }
+
+  /* Scrollbar — dark themed */
+  ::-webkit-scrollbar        { @apply w-1.5; }
+  ::-webkit-scrollbar-track  { @apply bg-zinc-900; }
+  ::-webkit-scrollbar-thumb  { @apply bg-zinc-600 rounded-full; }
+}
+
+/* ── Reusable component classes ── */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-lg
+           bg-cyan-500 hover:bg-cyan-400
+           text-zinc-950 font-semibold text-sm px-4 py-2
+           transition-all duration-200 shadow-lg shadow-cyan-500/20;
+  }
+
+  .card {
+    @apply rounded-2xl bg-zinc-900 border border-zinc-800
+           hover:border-cyan-500/40 hover:shadow-lg hover:shadow-cyan-500/10
+           transition-all duration-300;
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5
+           text-xs font-medium ring-1 ring-inset;
+  }
+
+  .tag-tech   { @apply text-cyan-400   ring-cyan-400/30   bg-cyan-400/10; }
+  .tag-ai     { @apply text-violet-400 ring-violet-400/30 bg-violet-400/10; }
+  .tag-dev    { @apply text-emerald-400 ring-emerald-400/30 bg-emerald-400/10; }
+
+  /* Rich text body styles (Umbraco RTE output) */
+  .prose-dark {
+    @apply prose prose-invert prose-zinc max-w-none
+           prose-headings:text-slate-100
+           prose-a:text-cyan-400 prose-a:no-underline hover:prose-a:underline
+           prose-code:text-violet-300 prose-code:bg-zinc-800
+           prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-700;
+  }
+}
